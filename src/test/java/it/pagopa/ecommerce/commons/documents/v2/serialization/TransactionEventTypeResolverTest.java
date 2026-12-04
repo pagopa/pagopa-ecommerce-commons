@@ -8,10 +8,7 @@ import it.pagopa.ecommerce.commons.documents.PaymentNotice;
 import it.pagopa.ecommerce.commons.documents.PaymentTransferInformation;
 import it.pagopa.ecommerce.commons.documents.v2.*;
 import it.pagopa.ecommerce.commons.documents.v2.activation.EmptyTransactionGatewayActivationData;
-import it.pagopa.ecommerce.commons.documents.v2.authorization.NpgTransactionGatewayAuthorizationData;
-import it.pagopa.ecommerce.commons.documents.v2.authorization.NpgTransactionGatewayAuthorizationRequestedData;
-import it.pagopa.ecommerce.commons.documents.v2.authorization.PgsTransactionGatewayAuthorizationData;
-import it.pagopa.ecommerce.commons.documents.v2.authorization.RedirectTransactionGatewayAuthorizationData;
+import it.pagopa.ecommerce.commons.documents.v2.authorization.*;
 import it.pagopa.ecommerce.commons.documents.v2.refund.EmptyGatewayRefundData;
 import it.pagopa.ecommerce.commons.documents.v2.refund.NpgGatewayRefundData;
 import it.pagopa.ecommerce.commons.domain.Confidential;
@@ -975,6 +972,7 @@ class TransactionEventTypeResolverTest {
                                     "confirmPaymentSessionId": "npgConfirmPaymentSessionId",
                                     "walletInfo": {
                                         "walletId": "17601410-5f1d-4189-b8d1-92637952ee5f",
+                                        "onboardingType": "STANDARD_ONBOARDING",
                                         "walletDetails": {
                                             "type": "CARDS",
                                             "bin": "12345678",
@@ -1010,6 +1008,7 @@ class TransactionEventTypeResolverTest {
         NpgTransactionGatewayAuthorizationRequestedData authRequestedData = (NpgTransactionGatewayAuthorizationRequestedData) originalEvent
                 .event().getData().getTransactionGatewayAuthorizationRequestedData();
         authRequestedData.getWalletInfo().setWalletId("17601410-5f1d-4189-b8d1-92637952ee5f");
+        authRequestedData.getWalletInfo().setOnboardingType(WalletInfo.OnboardingType.STANDARD_ONBOARDING);
 
         byte[] serialized = jsonSerializer.serializeToBytes(originalEvent);
         String serializedString = new String(serialized);
@@ -1065,6 +1064,7 @@ class TransactionEventTypeResolverTest {
                                 "confirmPaymentSessionId": "npgConfirmPaymentSessionId",
                                 "walletInfo": {
                                     "walletId": "17601410-5f1d-4189-b8d1-92637952ee5f",
+                                    "onboardingType": "STANDARD_ONBOARDING",
                                     "walletDetails": {
                                         "type": "PAYPAL",
                                         "maskedEmail": "test**********@test********.it"
@@ -1101,6 +1101,7 @@ class TransactionEventTypeResolverTest {
         NpgTransactionGatewayAuthorizationRequestedData authRequestedData = (NpgTransactionGatewayAuthorizationRequestedData) originalEvent
                 .event().getData().getTransactionGatewayAuthorizationRequestedData();
         authRequestedData.getWalletInfo().setWalletId("17601410-5f1d-4189-b8d1-92637952ee5f");
+        authRequestedData.getWalletInfo().setOnboardingType(WalletInfo.OnboardingType.STANDARD_ONBOARDING);
         byte[] serialized = jsonSerializer.serializeToBytes(originalEvent);
         String serializedString = new String(serialized);
         System.out.println("Serialized object: " + serializedString);
