@@ -2,12 +2,12 @@ package it.pagopa.ecommerce.commons.documents.v2;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import it.pagopa.ecommerce.commons.documents.v2.authorization.TransactionGatewayAuthorizationRequestedData;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import javax.annotation.Nullable;
-import jakarta.validation.constraints.NotNull;
 
 /**
  * Additional data when requesting a payment authorization
@@ -39,6 +39,11 @@ public class TransactionAuthorizationRequestData {
      */
     @Nullable
     private String idBundle;
+
+    /**
+     * Indicates if the payment is performed with a wallet and if the user has been
+     * onboarded with contextual onboarding
+     */
     @Nullable
     private Boolean isContextualOnboard;
 

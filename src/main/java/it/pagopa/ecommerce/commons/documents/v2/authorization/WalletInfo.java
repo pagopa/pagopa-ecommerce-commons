@@ -3,10 +3,13 @@ package it.pagopa.ecommerce.commons.documents.v2.authorization;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import lombok.*;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import javax.annotation.Nullable;
-import jakarta.validation.constraints.NotNull;
 
 /**
  * This class contains details about the wallet used to perform authorization
@@ -20,6 +23,12 @@ public class WalletInfo {
 
     @NotNull
     private String walletId;
+
+    /**
+     * Indicates if the wallet is onboarded by a contextual onboarding flow
+     */
+    @Nullable
+    private Boolean onboardedWithContextualOnboarding;
 
     @Nullable
     private WalletDetails walletDetails;

@@ -975,6 +975,7 @@ class TransactionEventTypeResolverTest {
                                     "confirmPaymentSessionId": "npgConfirmPaymentSessionId",
                                     "walletInfo": {
                                         "walletId": "17601410-5f1d-4189-b8d1-92637952ee5f",
+                                        "onboardedWithContextualOnboarding": true,
                                         "walletDetails": {
                                             "type": "CARDS",
                                             "bin": "12345678",
@@ -1010,6 +1011,7 @@ class TransactionEventTypeResolverTest {
         NpgTransactionGatewayAuthorizationRequestedData authRequestedData = (NpgTransactionGatewayAuthorizationRequestedData) originalEvent
                 .event().getData().getTransactionGatewayAuthorizationRequestedData();
         authRequestedData.getWalletInfo().setWalletId("17601410-5f1d-4189-b8d1-92637952ee5f");
+        authRequestedData.getWalletInfo().setOnboardedWithContextualOnboarding(true);
 
         byte[] serialized = jsonSerializer.serializeToBytes(originalEvent);
         String serializedString = new String(serialized);
@@ -1065,6 +1067,7 @@ class TransactionEventTypeResolverTest {
                                 "confirmPaymentSessionId": "npgConfirmPaymentSessionId",
                                 "walletInfo": {
                                     "walletId": "17601410-5f1d-4189-b8d1-92637952ee5f",
+                                    "onboardedWithContextualOnboarding": true,
                                     "walletDetails": {
                                         "type": "PAYPAL",
                                         "maskedEmail": "test**********@test********.it"
@@ -1101,6 +1104,7 @@ class TransactionEventTypeResolverTest {
         NpgTransactionGatewayAuthorizationRequestedData authRequestedData = (NpgTransactionGatewayAuthorizationRequestedData) originalEvent
                 .event().getData().getTransactionGatewayAuthorizationRequestedData();
         authRequestedData.getWalletInfo().setWalletId("17601410-5f1d-4189-b8d1-92637952ee5f");
+        authRequestedData.getWalletInfo().setOnboardedWithContextualOnboarding(true);
         byte[] serialized = jsonSerializer.serializeToBytes(originalEvent);
         String serializedString = new String(serialized);
         System.out.println("Serialized object: " + serializedString);
