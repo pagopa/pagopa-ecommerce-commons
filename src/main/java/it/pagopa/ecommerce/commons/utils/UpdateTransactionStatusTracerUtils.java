@@ -76,8 +76,8 @@ public class UpdateTransactionStatusTracerUtils {
      * Span attribute used to trace whether a wallet was onboarded during the
      * payment transaction
      */
-    static final AttributeKey<Boolean> UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDED_DURING_PAYMENT_ATTRIBUTE_KEY = AttributeKey
-            .booleanKey("updateTransactionStatus.walletOnboardedDuringPayment");
+    static final AttributeKey<String> UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY = AttributeKey
+            .stringKey("updateTransactionStatus.walletOnboardingType");
 
     /**
      * Span attribute used to trace gateway received authorization outcome
@@ -157,6 +157,21 @@ public class UpdateTransactionStatusTracerUtils {
                 case REDIRECT -> REDIRECT;
             };
         }
+    }
+
+    /**
+     * Wallet onboarding type
+     */
+    public enum WalletOnboardingType {
+        /**
+         * Indicates that the wallet has been onboarded with a contextual onboarding
+         * flow
+         */
+        CONTEXTUAL_TO_PAYMENT,
+        /**
+         * Indicates that the wallet has been onboarded with a standard onboarding flow
+         */
+        STANDARD_ONBOARDING
     }
 
     /**
@@ -254,10 +269,10 @@ public class UpdateTransactionStatusTracerUtils {
                 )
         );
 
-        statusUpdateInfo.isWalletOnboardedDuringPayment().ifPresent(
-                isWalletOnboardedDuringPayment -> spanAttributes.put(
-                        UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDED_DURING_PAYMENT_ATTRIBUTE_KEY,
-                        isWalletOnboardedDuringPayment
+        statusUpdateInfo.getWalletOnboardingType().ifPresent(
+                walletOnboardingType -> spanAttributes.put(
+                        UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY,
+                        walletOnboardingType.toString()
                 )
         );
 
@@ -267,19 +282,17 @@ public class UpdateTransactionStatusTracerUtils {
     /**
      * Transaction status update record for Nodo sendPaymentResult operation
      *
-     * @param outcome                      the transaction update outcome
-     * @param pspId                        psp identifier for the current
-     *                                     transaction
-     * @param paymentMethodTypeCode        payment type code used in the current
-     *                                     transaction
-     * @param clientId                     client identifier that have initiated the
-     *                                     transaction
-     * @param walletPayment                boolean value indicating if the
-     *                                     transaction have been performed with an
-     *                                     onboarded method or not (wallet)
-     * @param gatewayOutcomeResult         gateway outcome result
-     * @param walletOnboardedDuringPayment boolean value indicating if the wallet
-     *                                     was onboarded during a payment
+     * @param outcome               the transaction update outcome
+     * @param pspId                 psp identifier for the current transaction
+     * @param paymentMethodTypeCode payment type code used in the current
+     *                              transaction
+     * @param clientId              client identifier that have initiated the
+     *                              transaction
+     * @param walletPayment         boolean value indicating if the transaction have
+     *                              been performed with an onboarded method or not
+     *                              (wallet)
+     * @param gatewayOutcomeResult  gateway outcome result
+     * @param walletOnboardingType  wallet onboarding type
      */
     public record SendPaymentResultNodoStatusUpdate(
             UpdateTransactionStatusOutcome outcome,
@@ -288,26 +301,24 @@ public class UpdateTransactionStatusTracerUtils {
             Transaction.ClientId clientId,
             Boolean walletPayment,
             GatewayOutcomeResult gatewayOutcomeResult,
-            Boolean walletOnboardedDuringPayment
+            WalletOnboardingType walletOnboardingType
     )
             implements
             StatusUpdateInfo {
         /**
          * Perform check against required fields
          *
-         * @param outcome                      the transaction update outcome
-         * @param pspId                        psp identifier for the current
-         *                                     transaction
-         * @param paymentMethodTypeCode        payment type code used in the current
-         *                                     transaction
-         * @param clientId                     client identifier that have initiated the
-         *                                     transaction
-         * @param walletPayment                boolean value indicating if the
-         *                                     transaction have been performed with an
-         *                                     onboarded method or not (wallet)
-         * @param gatewayOutcomeResult         gateway operation result
-         * @param walletOnboardedDuringPayment boolean value indicating if the wallet
-         *                                     was onboarded during a payment
+         * @param outcome               the transaction update outcome
+         * @param pspId                 psp identifier for the current transaction
+         * @param paymentMethodTypeCode payment type code used in the current
+         *                              transaction
+         * @param clientId              client identifier that have initiated the
+         *                              transaction
+         * @param walletPayment         boolean value indicating if the transaction have
+         *                              been performed with an onboarded method or not
+         *                              (wallet)
+         * @param gatewayOutcomeResult  gateway operation result
+         * @param walletOnboardingType  wallet onboarding type
          */
         public SendPaymentResultNodoStatusUpdate {
             Objects.requireNonNull(outcome);
@@ -316,7 +327,7 @@ public class UpdateTransactionStatusTracerUtils {
             Objects.requireNonNull(clientId);
             Objects.requireNonNull(walletPayment);
             Objects.requireNonNull(gatewayOutcomeResult);
-            Objects.requireNonNull(walletOnboardedDuringPayment);
+            Objects.requireNonNull(walletOnboardingType);
         }
 
         @Override
@@ -360,8 +371,8 @@ public class UpdateTransactionStatusTracerUtils {
         }
 
         @Override
-        public Optional<Boolean> isWalletOnboardedDuringPayment() {
-            return Optional.of(walletOnboardedDuringPayment);
+        public Optional<WalletOnboardingType> getWalletOnboardingType() {
+            return Optional.of(walletOnboardingType);
         }
 
     }
@@ -369,21 +380,18 @@ public class UpdateTransactionStatusTracerUtils {
     /**
      * Transaction status update record for Nodo close payment operation
      *
-     * @param outcome                      the transaction update outcome
-     * @param pspId                        psp identifier for the current
-     *                                     transaction
-     * @param paymentTypeCode              payment type code used in the current
-     *                                     transaction (absent for user canceled
-     *                                     transaction)
-     * @param clientId                     client identifier that have initiated the
-     *                                     transaction
-     * @param walletPayment                boolean value indicating if the
-     *                                     transaction have been performed with an
-     *                                     onboarded method (wallet) or not (absent
-     *                                     for user canceled transaction)
-     * @param gatewayOutcomeResult         gateway outcome result
-     * @param walletOnboardedDuringPayment boolean value indicating if the wallet
-     *                                     was onboarded during the payment
+     * @param outcome              the transaction update outcome
+     * @param pspId                psp identifier for the current transaction
+     * @param paymentTypeCode      payment type code used in the current transaction
+     *                             (absent for user canceled transaction)
+     * @param clientId             client identifier that have initiated the
+     *                             transaction
+     * @param walletPayment        boolean value indicating if the transaction have
+     *                             been performed with an onboarded method (wallet)
+     *                             or not (absent for user canceled transaction)
+     * @param gatewayOutcomeResult gateway outcome result
+     * @param walletOnboardingType boolean value indicating if the wallet was
+     *                             onboarded during the payment
      */
     public record ClosePaymentNodoStatusUpdate(
             UpdateTransactionStatusOutcome outcome,
@@ -392,26 +400,23 @@ public class UpdateTransactionStatusTracerUtils {
             Transaction.ClientId clientId,
             Boolean walletPayment,
             GatewayOutcomeResult gatewayOutcomeResult,
-            Boolean walletOnboardedDuringPayment
+            WalletOnboardingType walletOnboardingType
     )
             implements
             StatusUpdateInfo {
         /**
          * Perform check against required fields
          *
-         * @param outcome                      the transaction update outcome
-         * @param pspId                        psp identifier for the current
-         *                                     transaction
-         * @param paymentTypeCode              payment type code used in the current
-         *                                     transaction
-         * @param clientId                     client identifier that have initiated the
-         *                                     transaction
-         * @param walletPayment                boolean value indicating if the
-         *                                     transaction have been performed with an
-         *                                     onboarded method or not (wallet)
-         * @param gatewayOutcomeResult         gateway operation result
-         * @param walletOnboardedDuringPayment boolean value indicating if the wallet
-         *                                     was onboarded during the payment
+         * @param outcome              the transaction update outcome
+         * @param pspId                psp identifier for the current transaction
+         * @param paymentTypeCode      payment type code used in the current transaction
+         * @param clientId             client identifier that have initiated the
+         *                             transaction
+         * @param walletPayment        boolean value indicating if the transaction have
+         *                             been performed with an onboarded method or not
+         *                             (wallet)
+         * @param gatewayOutcomeResult gateway operation result
+         * @param walletOnboardingType wallet onboarding type
          */
         public ClosePaymentNodoStatusUpdate {
             Objects.requireNonNull(outcome);
@@ -420,7 +425,7 @@ public class UpdateTransactionStatusTracerUtils {
             Objects.requireNonNull(clientId);
             Objects.requireNonNull(walletPayment);
             Objects.requireNonNull(gatewayOutcomeResult);
-            Objects.requireNonNull(walletOnboardedDuringPayment);
+            Objects.requireNonNull(walletOnboardingType);
         }
 
         @Override
@@ -464,9 +469,10 @@ public class UpdateTransactionStatusTracerUtils {
         }
 
         @Override
-        public Optional<Boolean> isWalletOnboardedDuringPayment() {
-            return Optional.of(this.walletOnboardedDuringPayment);
+        public Optional<WalletOnboardingType> getWalletOnboardingType() {
+            return Optional.of(this.walletOnboardingType);
         }
+
     }
 
     /**
@@ -540,7 +546,7 @@ public class UpdateTransactionStatusTracerUtils {
         }
 
         @Override
-        public Optional<Boolean> isWalletOnboardedDuringPayment() {
+        public Optional<WalletOnboardingType> getWalletOnboardingType() {
             return Optional.empty();
         }
     }
@@ -548,19 +554,16 @@ public class UpdateTransactionStatusTracerUtils {
     /**
      * Contextual data for a transaction authorization status update
      *
-     * @param pspId                          the psp id chosen for the current
-     *                                       transaction
-     * @param gatewayOutcomeResult           the gateway authorization outcome
-     *                                       result
-     * @param paymentMethodTypeCode          payment type code used in the current
-     *                                       transaction
-     * @param clientId                       client identifier that have initiated
-     *                                       the transaction
-     * @param isWalletPayment                boolean value indicating if the
-     *                                       transaction have been performed with an
-     *                                       onboarded method or not (wallet)
-     * @param isWalletOnboardedDuringPayment boolean value indicating if the wallet
-     *                                       was onboarded during a payment
+     * @param pspId                 the psp id chosen for the current transaction
+     * @param gatewayOutcomeResult  the gateway authorization outcome result
+     * @param paymentMethodTypeCode payment type code used in the current
+     *                              transaction
+     * @param clientId              client identifier that have initiated the
+     *                              transaction
+     * @param isWalletPayment       boolean value indicating if the transaction have
+     *                              been performed with an onboarded method or not
+     *                              (wallet)
+     * @param walletOnboardingType  wallet onboarding type
      */
     public record PaymentGatewayStatusUpdateContext(
             @NotNull String pspId,
@@ -568,24 +571,21 @@ public class UpdateTransactionStatusTracerUtils {
             @NotNull String paymentMethodTypeCode,
             @NotNull Transaction.ClientId clientId,
             @NotNull Boolean isWalletPayment,
-            @NotNull Boolean isWalletOnboardedDuringPayment
+            @NotNull WalletOnboardingType walletOnboardingType
     ) {
         /**
          * Perform checks against required fields
          *
-         * @param pspId                          the psp id chosen for the current
-         *                                       transaction
-         * @param gatewayOutcomeResult           the gateway authorization outcome
-         *                                       result
-         * @param paymentMethodTypeCode          payment type code used in the current
-         *                                       transaction
-         * @param clientId                       client identifier that have initiated
-         *                                       the transaction
-         * @param isWalletPayment                boolean value indicating if the
-         *                                       transaction have been performed with an
-         *                                       onboarded method or not (wallet)
-         * @param isWalletOnboardedDuringPayment boolean value indicating if the wallet
-         *                                       was onboarded during a payment
+         * @param pspId                 the psp id chosen for the current transaction
+         * @param gatewayOutcomeResult  the gateway authorization outcome result
+         * @param paymentMethodTypeCode payment type code used in the current
+         *                              transaction
+         * @param clientId              client identifier that have initiated the
+         *                              transaction
+         * @param isWalletPayment       boolean value indicating if the transaction have
+         *                              been performed with an onboarded method or not
+         *                              (wallet)
+         * @param walletOnboardingType  wallet onboarding type
          */
         public PaymentGatewayStatusUpdateContext {
             Objects.requireNonNull(pspId);
@@ -593,7 +593,7 @@ public class UpdateTransactionStatusTracerUtils {
             Objects.requireNonNull(paymentMethodTypeCode);
             Objects.requireNonNull(clientId);
             Objects.requireNonNull(isWalletPayment);
-            Objects.requireNonNull(isWalletOnboardedDuringPayment);
+            Objects.requireNonNull(walletOnboardingType);
         }
     }
 
@@ -678,33 +678,32 @@ public class UpdateTransactionStatusTracerUtils {
         }
 
         @Override
+        public Optional<WalletOnboardingType> getWalletOnboardingType() {
+            return Optional.of(context.walletOnboardingType);
+        }
+
+        @Override
         public Optional<Transaction.ClientId> getClientId() {
             return Optional.of(context.clientId);
         }
 
-        @Override
-        public Optional<Boolean> isWalletOnboardedDuringPayment() {
-            return Optional.of(context.isWalletOnboardedDuringPayment);
-        }
     }
 
     /**
      * Authorization requested status update info
      *
-     * @param trigger                      authorization request trigger
-     * @param outcome                      the transaction update outcome
-     * @param pspId                        psp identifier for the current
-     *                                     transaction (absent for user canceled
-     *                                     transaction)
-     * @param clientId                     client identifier that have initiated the
-     *                                     transaction
-     * @param paymentMethodTypeCode        payment method type code used for the
-     *                                     authorization
-     * @param gatewayOutcomeResult         authorization result
-     * @param walletPayment                boolean value indicating if a wallet was
-     *                                     used for the payment
-     * @param walletOnboardedDuringPayment boolean value indicating if the wallet
-     *                                     was onboarded during a payment
+     * @param trigger               authorization request trigger
+     * @param outcome               the transaction update outcome
+     * @param pspId                 psp identifier for the current transaction
+     *                              (absent for user canceled transaction)
+     * @param clientId              client identifier that have initiated the
+     *                              transaction
+     * @param paymentMethodTypeCode payment method type code used for the
+     *                              authorization
+     * @param gatewayOutcomeResult  authorization result
+     * @param walletPayment         boolean value indicating if a wallet was used
+     *                              for the payment
+     * @param walletOnboardingType  wallet onboarding type
      */
     public record AuthorizationRequestedStatusUpdate(
             @NotNull UpdateTransactionTrigger trigger,
@@ -715,7 +714,7 @@ public class UpdateTransactionStatusTracerUtils {
             @NotNull Boolean walletPayment,
 
             @NotNull GatewayOutcomeResult gatewayOutcomeResult,
-            @NotNull Boolean walletOnboardedDuringPayment
+            @NotNull WalletOnboardingType walletOnboardingType
     )
             implements
             StatusUpdateInfo {
@@ -723,22 +722,18 @@ public class UpdateTransactionStatusTracerUtils {
          * Default constructor implementation that checks for required attributes to be
          * present
          *
-         * @param trigger                      authorization request trigger
-         * @param outcome                      the transaction update outcome
-         * @param pspId                        psp identifier for the current
-         *                                     transaction (absent for user canceled
-         *                                     transaction)
-         * @param clientId                     client identifier that have initiated the
-         *                                     transaction
-         * @param paymentMethodTypeCode        payment type code for the current
-         *                                     transaction
-         * @param walletPayment                boolean value indicating if the
-         *                                     transaction have been performed with an
-         *                                     onboarded method (wallet) or not (absent
-         *                                     for user canceled transaction)
-         * @param gatewayOutcomeResult         authorization result
-         * @param walletOnboardedDuringPayment boolean value indicating if the wallet
-         *                                     was onboarded during a payment
+         * @param trigger               authorization request trigger
+         * @param outcome               the transaction update outcome
+         * @param pspId                 psp identifier for the current transaction
+         *                              (absent for user canceled transaction)
+         * @param clientId              client identifier that have initiated the
+         *                              transaction
+         * @param paymentMethodTypeCode payment type code for the current transaction
+         * @param walletPayment         boolean value indicating if the transaction have
+         *                              been performed with an onboarded method (wallet)
+         *                              or not (absent for user canceled transaction)
+         * @param gatewayOutcomeResult  authorization result
+         * @param walletOnboardingType  wallet onboarding type
          */
         public AuthorizationRequestedStatusUpdate {
             Objects.requireNonNull(trigger);
@@ -748,7 +743,7 @@ public class UpdateTransactionStatusTracerUtils {
             Objects.requireNonNull(clientId);
             Objects.requireNonNull(walletPayment);
             Objects.requireNonNull(gatewayOutcomeResult);
-            Objects.requireNonNull(walletOnboardedDuringPayment);
+            Objects.requireNonNull(walletOnboardingType);
             if (!Set.of(
                     UpdateTransactionTrigger.NPG,
                     UpdateTransactionTrigger.REDIRECT
@@ -800,9 +795,10 @@ public class UpdateTransactionStatusTracerUtils {
         }
 
         @Override
-        public Optional<Boolean> isWalletOnboardedDuringPayment() {
-            return Optional.of(this.walletOnboardedDuringPayment);
+        public Optional<WalletOnboardingType> getWalletOnboardingType() {
+            return Optional.of(this.walletOnboardingType);
         }
+
     }
 
     /**
@@ -874,10 +870,9 @@ public class UpdateTransactionStatusTracerUtils {
          * Boolean value indicating if the operation have been performed with a wallet
          * onboarded method or not
          *
-         * @return Optional valued with true iff the wallet was onboarded during a
-         *         payment
+         * @return Optional valued with true the wallet onboarding type
          */
-        Optional<Boolean> isWalletOnboardedDuringPayment();
+        Optional<WalletOnboardingType> getWalletOnboardingType();
 
     }
 
@@ -971,8 +966,9 @@ public class UpdateTransactionStatusTracerUtils {
         }
 
         @Override
-        public Optional<Boolean> isWalletOnboardedDuringPayment() {
+        public Optional<WalletOnboardingType> getWalletOnboardingType() {
             return Optional.empty();
         }
+
     }
 }

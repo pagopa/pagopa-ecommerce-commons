@@ -20,15 +20,29 @@ import javax.annotation.Nullable;
 @NoArgsConstructor
 @ToString
 public class WalletInfo {
+    /**
+     * Wallet onboarding type
+     */
+    public enum OnboardingType {
+        /**
+         * Indicates that the wallet has been onboarded with a contextual onboarding
+         * flow
+         */
+        CONTEXTUAL_TO_PAYMENT,
+        /**
+         * Indicates that the wallet has been onboarded with a standard onboarding flow
+         */
+        STANDARD_ONBOARDING
+    }
 
     @NotNull
     private String walletId;
 
     /**
-     * Indicates if the wallet is onboarded by a contextual onboarding flow
+     * Indication of onboarding type
      */
     @Nullable
-    private Boolean onboardedWithContextualOnboarding;
+    private OnboardingType onboardingType;
 
     @Nullable
     private WalletDetails walletDetails;
