@@ -50,15 +50,31 @@ public class WalletInfo {
     /**
      * All-args constructor
      *
+     * @param walletId       the wallet id
+     * @param onboardingType the wallet onboarding type
+     * @param walletDetails  the wallet details
+     */
+    public WalletInfo(
+            String walletId,
+            @Nullable OnboardingType onboardingType,
+            @Nullable WalletDetails walletDetails
+    ) {
+        this.walletId = walletId;
+        this.onboardingType = onboardingType;
+        this.walletDetails = walletDetails;
+    }
+
+    /**
+     * All-args constructor
+     *
      * @param walletId      the wallet id
      * @param walletDetails the wallet details
      */
     public WalletInfo(
             String walletId,
-            WalletDetails walletDetails
+            @Nullable WalletDetails walletDetails
     ) {
-        this.walletId = walletId;
-        this.walletDetails = walletDetails;
+        this(walletId, null, walletDetails);
     }
 
     /**
