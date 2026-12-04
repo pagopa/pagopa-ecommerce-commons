@@ -47,7 +47,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                 new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
                         "OK",
                         Optional.empty()
-                )
+                ),
+                false
         );
         // pre-conditions
         doNothing().when(openTelemetryUtils).addSpanWithAttributes(
@@ -93,6 +94,20 @@ class UpdateTransactionStatusTracerUtilsTest {
                 statusUpdateInfo.isWalletPayment().get(),
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.isWalletOnboardedDuringPayment().get(),
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDED_DURING_PAYMENT_ATTRIBUTE_KEY
+                        )
+        );
+        assertEquals(
+                statusUpdateInfo.isWalletOnboardedDuringPayment().get(),
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDED_DURING_PAYMENT_ATTRIBUTE_KEY
+                        )
         );
         assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
@@ -119,7 +134,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                 "CP",
                 Transaction.ClientId.CHECKOUT,
                 true,
-                new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult("OK", Optional.empty())
+                new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult("OK", Optional.empty()),
+                false
         );
         // pre-conditions
         doNothing().when(openTelemetryUtils).addSpanWithAttributes(
@@ -165,6 +181,13 @@ class UpdateTransactionStatusTracerUtilsTest {
                 statusUpdateInfo.isWalletPayment().get(),
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.isWalletOnboardedDuringPayment().get(),
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDED_DURING_PAYMENT_ATTRIBUTE_KEY
+                        )
         );
         assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
@@ -202,7 +225,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                         new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult("OK", Optional.empty()),
                         "CP",
                         Transaction.ClientId.CHECKOUT,
-                        true
+                        true,
+                        false
                 )
         );
         // pre-conditions
@@ -250,6 +274,13 @@ class UpdateTransactionStatusTracerUtilsTest {
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
         );
         assertEquals(
+                statusUpdateInfo.isWalletOnboardedDuringPayment().get(),
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDED_DURING_PAYMENT_ATTRIBUTE_KEY
+                        )
+        );
+        assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
                 attributes.get(
                         UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_GATEWAY_ERROR_CODE_ATTRIBUTE_KEY
@@ -275,6 +306,7 @@ class UpdateTransactionStatusTracerUtilsTest {
                         new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult("OK", Optional.empty()),
                         "CP",
                         Transaction.ClientId.CHECKOUT,
+                        false,
                         false
                 )
         );
@@ -332,6 +364,7 @@ class UpdateTransactionStatusTracerUtilsTest {
                                 new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult("OK", Optional.empty()),
                                 "CP",
                                 Transaction.ClientId.CHECKOUT,
+                                false,
                                 false
                         )
                 )
@@ -351,7 +384,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                 new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
                         "OK",
                         Optional.empty()
-                )
+                ),
+                false
 
         );
         // pre-conditions
@@ -397,6 +431,13 @@ class UpdateTransactionStatusTracerUtilsTest {
                 statusUpdateInfo.isWalletPayment().get(),
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.isWalletOnboardedDuringPayment().get(),
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDED_DURING_PAYMENT_ATTRIBUTE_KEY
+                        )
         );
         assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
@@ -464,6 +505,12 @@ class UpdateTransactionStatusTracerUtilsTest {
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
         );
+        assertNull(
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDED_DURING_PAYMENT_ATTRIBUTE_KEY
+                        )
+        );
         assertEquals(
                 "error",
                 attributes.get(
@@ -491,7 +538,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                         new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
                                 "OK",
                                 Optional.empty()
-                        )
+                        ),
+                        false
 
                 )
         );
