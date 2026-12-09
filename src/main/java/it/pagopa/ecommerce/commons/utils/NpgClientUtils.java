@@ -1,8 +1,10 @@
 package it.pagopa.ecommerce.commons.utils;
 
 import it.pagopa.ecommerce.commons.client.NpgClient;
+import it.pagopa.ecommerce.commons.exceptions.NpgClientUtilsException;
 import it.pagopa.ecommerce.commons.generated.npg.v1.dto.OperationDto;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -82,6 +84,9 @@ public class NpgClientUtils {
      *         If the circuit is unsupported or additional data is unavailable, the
      *         `paymentEndToEndId` field from the `operationDto` object is used as a
      *         fallback.
+     * @throws IllegalStateException if the circuit is Bancomat Pay or MyBank, the
+     *                               additional data is present but does not contain
+     *                               the expected end to end id field
      */
     public static String getPaymentEndToEndId(OperationDto operationDto) {
         String paymentEndToEndId = Optional.ofNullable(operationDto).map(OperationDto::getPaymentEndToEndId)
@@ -90,17 +95,46 @@ public class NpgClientUtils {
                 .ofNullable(operationDto)
                 .filter(op -> op.getPaymentCircuit() != null)
                 .flatMap(
-                        op -> getValidPaymentMethod(op.getPaymentCircuit()).flatMap(
-                                paymentMethod -> Optional.ofNullable(op.getAdditionalData())
-                                        .map(additionalData -> switch (paymentMethod) {
-                                        case BANCOMATPAY -> additionalData.get(EndToEndId.BANCOMAT_PAY.getValue())
-                                                .toString();
-                                        case MYBANK -> additionalData.get(EndToEndId.MYBANK.getValue()).toString();
-                                        default -> paymentEndToEndId;
-                                        })
-                        )
+                        op -> getValidPaymentMethod(op.getPaymentCircuit())
+                                .flatMap(
+                                        paymentMethod -> Optional.ofNullable(op.getAdditionalData())
+                                                .map(additionalData -> switch (paymentMethod) {
+                                                case BANCOMATPAY -> requireEndToEndId(
+                                                        additionalData,
+                                                        EndToEndId.BANCOMAT_PAY
+                                                );
+                                                case MYBANK -> requireEndToEndId(additionalData, EndToEndId.MYBANK);
+                                                default -> paymentEndToEndId;
+                                                })
+                                )
                 )
                 .orElse(paymentEndToEndId);
+    }
+
+    /**
+     * Return the payment end to end id from the additional data map for the
+     * specified payment circuit. If the additional data map does not contain the
+     * expected end to end id field, an NpgClientUtilsException is thrown.
+     *
+     * @param additionalData
+     * @param endToEndId
+     * @return
+     * @throws NpgClientUtilsException if the additional data map does not contain
+     *                                 the expected end to end id field
+     */
+    private static String requireEndToEndId(
+                                            Map<String, Object> additionalData,
+                                            EndToEndId endToEndId
+    ) {
+        return Optional.ofNullable(additionalData.get(endToEndId.getValue()))
+                .map(Object::toString)
+                .orElseThrow(
+                        () -> new NpgClientUtilsException(
+                                "Missing additional data field [%s] in NPG order operation"
+                                        .formatted(endToEndId.getValue()),
+                                null
+                        )
+                );
     }
 
     private static Optional<NpgClient.PaymentMethod> getValidPaymentMethod(String paymentCircuit) {

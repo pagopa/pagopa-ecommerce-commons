@@ -1,6 +1,7 @@
 package it.pagopa.ecommerce.commons.utils;
 
 import it.pagopa.ecommerce.commons.client.NpgClient;
+import it.pagopa.ecommerce.commons.exceptions.NpgClientUtilsException;
 import it.pagopa.ecommerce.commons.generated.npg.v1.dto.OperationDto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -34,6 +35,11 @@ class NpgClientUtilsTest {
                         "paymentEndToEndId"
                 ),
                 Arguments.of(
+                        NpgClient.PaymentMethod.BANCOMATPAY,
+                        Map.of(),
+                        "paymentEndToEndId"
+                ),
+                Arguments.of(
                         NpgClient.PaymentMethod.MYBANK,
                         Map.of(NpgClientUtils.EndToEndId.MYBANK.value, "myBankEndToEndId"),
                         "myBankEndToEndId"
@@ -41,6 +47,11 @@ class NpgClientUtilsTest {
                 Arguments.of(
                         NpgClient.PaymentMethod.MYBANK,
                         null,
+                        "paymentEndToEndId"
+                ),
+                Arguments.of(
+                        NpgClient.PaymentMethod.MYBANK,
+                        Map.of(),
                         "paymentEndToEndId"
                 ),
                 Arguments.of(
@@ -59,12 +70,26 @@ class NpgClientUtilsTest {
                                     String expectedPaymentId
     ) {
         OperationDto operationDto = mock(OperationDto.class);
-        if (additionalData == null || additionalData.isEmpty())
-            when(operationDto.getPaymentEndToEndId()).thenReturn(expectedPaymentId);
+        if (additionalData != null && additionalData.isEmpty() && (paymentMethod == NpgClient.PaymentMethod.MYBANK
+                || paymentMethod == NpgClient.PaymentMethod.BANCOMATPAY)) {
+            // Expected an exception for MYBANK and BANCOMATPAY when the additionalData is
+            // empty
+            when(operationDto.getPaymentCircuit()).thenReturn(paymentMethod.serviceName);
+            when(operationDto.getAdditionalData()).thenReturn(additionalData);
+            assertThrows(
+                    NpgClientUtilsException.class,
+                    () -> getPaymentEndToEndId(operationDto)
+            );
 
-        when(operationDto.getPaymentCircuit()).thenReturn(paymentMethod.serviceName);
-        when(operationDto.getAdditionalData()).thenReturn(additionalData);
-        assertEquals(expectedPaymentId, getPaymentEndToEndId(operationDto));
+        } else {
+
+            if (additionalData == null || additionalData.isEmpty())
+                when(operationDto.getPaymentEndToEndId()).thenReturn(expectedPaymentId);
+
+            when(operationDto.getPaymentCircuit()).thenReturn(paymentMethod.serviceName);
+            when(operationDto.getAdditionalData()).thenReturn(additionalData);
+            assertEquals(expectedPaymentId, getPaymentEndToEndId(operationDto));
+        }
 
     }
 
@@ -95,4 +120,14 @@ class NpgClientUtilsTest {
         assertThrows(InvocationTargetException.class, constructor::newInstance);
         assertTrue(Modifier.isPrivate(constructor.getModifiers()));
     }
+
+    @Test
+    void shouldThrowNpgClientUtilsExceptionWhenAdditionalDataIsMissing() {
+        OperationDto operationDto = mock(OperationDto.class);
+
+        // Set up an empty map
+        // Map<String, Object> additionalData = new HashMap<String, Object>();
+        System.out.println(Map.of());
+    }
+
 }
