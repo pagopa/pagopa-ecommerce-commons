@@ -121,13 +121,4 @@ class NpgClientUtilsTest {
         assertTrue(Modifier.isPrivate(constructor.getModifiers()));
     }
 
-    @Test
-    void shouldThrowNpgClientUtilsExceptionWhenAdditionalDataIsMissing() {
-        OperationDto operationDto = mock(OperationDto.class);
-
-        // Set up an empty map
-        // Map<String, Object> additionalData = new HashMap<String, Object>();
-        System.out.println(Map.of());
-    }
-
 }
