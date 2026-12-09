@@ -47,7 +47,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                 new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
                         "OK",
                         Optional.empty()
-                )
+                ),
+                UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
         );
         // pre-conditions
         doNothing().when(openTelemetryUtils).addSpanWithAttributes(
@@ -93,6 +94,13 @@ class UpdateTransactionStatusTracerUtilsTest {
                 statusUpdateInfo.isWalletPayment().get(),
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.getWalletOnboardingType().get().toString(),
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY
+                        ).toString()
         );
         assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
@@ -119,7 +127,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                 "CP",
                 Transaction.ClientId.CHECKOUT,
                 true,
-                new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult("OK", Optional.empty())
+                new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult("OK", Optional.empty()),
+                UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
         );
         // pre-conditions
         doNothing().when(openTelemetryUtils).addSpanWithAttributes(
@@ -165,6 +174,13 @@ class UpdateTransactionStatusTracerUtilsTest {
                 statusUpdateInfo.isWalletPayment().get(),
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.getWalletOnboardingType().get().toString(),
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY
+                        ).toString()
         );
         assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
@@ -202,7 +218,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                         new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult("OK", Optional.empty()),
                         "CP",
                         Transaction.ClientId.CHECKOUT,
-                        true
+                        true,
+                        UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
                 )
         );
         // pre-conditions
@@ -250,6 +267,13 @@ class UpdateTransactionStatusTracerUtilsTest {
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
         );
         assertEquals(
+                statusUpdateInfo.getWalletOnboardingType().get().toString(),
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY
+                        ).toString()
+        );
+        assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
                 attributes.get(
                         UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_GATEWAY_ERROR_CODE_ATTRIBUTE_KEY
@@ -275,7 +299,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                         new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult("OK", Optional.empty()),
                         "CP",
                         Transaction.ClientId.CHECKOUT,
-                        false
+                        false,
+                        UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
                 )
         );
         // pre-conditions
@@ -332,7 +357,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                                 new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult("OK", Optional.empty()),
                                 "CP",
                                 Transaction.ClientId.CHECKOUT,
-                                false
+                                false,
+                                UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
                         )
                 )
         );
@@ -351,7 +377,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                 new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
                         "OK",
                         Optional.empty()
-                )
+                ),
+                UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
 
         );
         // pre-conditions
@@ -397,6 +424,13 @@ class UpdateTransactionStatusTracerUtilsTest {
                 statusUpdateInfo.isWalletPayment().get(),
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.getWalletOnboardingType().get().toString(),
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY
+                        ).toString()
         );
         assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
@@ -464,6 +498,12 @@ class UpdateTransactionStatusTracerUtilsTest {
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
         );
+        assertNull(
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY
+                        )
+        );
         assertEquals(
                 "error",
                 attributes.get(
@@ -491,7 +531,8 @@ class UpdateTransactionStatusTracerUtilsTest {
                         new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
                                 "OK",
                                 Optional.empty()
-                        )
+                        ),
+                        UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
 
                 )
         );

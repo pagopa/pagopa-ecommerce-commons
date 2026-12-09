@@ -3,10 +3,13 @@ package it.pagopa.ecommerce.commons.documents.v2.authorization;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import lombok.*;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import javax.annotation.Nullable;
-import jakarta.validation.constraints.NotNull;
 
 /**
  * This class contains details about the wallet used to perform authorization
@@ -17,12 +20,49 @@ import jakarta.validation.constraints.NotNull;
 @NoArgsConstructor
 @ToString
 public class WalletInfo {
+    /**
+     * Wallet onboarding type
+     */
+    public enum OnboardingType {
+        /**
+         * Indicates that the wallet has been onboarded with a contextual onboarding
+         * flow
+         */
+        CONTEXTUAL_TO_PAYMENT,
+        /**
+         * Indicates that the wallet has been onboarded with a standard onboarding flow
+         */
+        STANDARD_ONBOARDING
+    }
 
     @NotNull
     private String walletId;
 
+    /**
+     * Indication of onboarding type
+     */
+    @Nullable
+    private OnboardingType onboardingType;
+
     @Nullable
     private WalletDetails walletDetails;
+
+    /**
+     * All-args constructor
+     *
+     * @param walletId       the wallet id
+     * @param onboardingType the wallet onboarding type
+     * @param walletDetails  the wallet details
+     */
+    public WalletInfo(
+            String walletId,
+            @Nullable OnboardingType onboardingType,
+            @Nullable WalletDetails walletDetails
+    ) {
+        this.walletId = walletId;
+        this.onboardingType = onboardingType;
+        this.walletDetails = walletDetails;
+    }
 
     /**
      * All-args constructor
@@ -32,10 +72,9 @@ public class WalletInfo {
      */
     public WalletInfo(
             String walletId,
-            WalletDetails walletDetails
+            @Nullable WalletDetails walletDetails
     ) {
-        this.walletId = walletId;
-        this.walletDetails = walletDetails;
+        this(walletId, null, walletDetails);
     }
 
     /**
