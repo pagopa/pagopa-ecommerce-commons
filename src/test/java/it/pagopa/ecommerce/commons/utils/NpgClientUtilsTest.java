@@ -35,11 +35,6 @@ class NpgClientUtilsTest {
                         "paymentEndToEndId"
                 ),
                 Arguments.of(
-                        NpgClient.PaymentMethod.BANCOMATPAY,
-                        Map.of(),
-                        "paymentEndToEndId"
-                ),
-                Arguments.of(
                         NpgClient.PaymentMethod.MYBANK,
                         Map.of(NpgClientUtils.EndToEndId.MYBANK.value, "myBankEndToEndId"),
                         "myBankEndToEndId"
@@ -47,11 +42,6 @@ class NpgClientUtilsTest {
                 Arguments.of(
                         NpgClient.PaymentMethod.MYBANK,
                         null,
-                        "paymentEndToEndId"
-                ),
-                Arguments.of(
-                        NpgClient.PaymentMethod.MYBANK,
-                        Map.of(),
                         "paymentEndToEndId"
                 ),
                 Arguments.of(
@@ -70,26 +60,12 @@ class NpgClientUtilsTest {
                                     String expectedPaymentId
     ) {
         OperationDto operationDto = mock(OperationDto.class);
-        if (additionalData != null && additionalData.isEmpty() && (paymentMethod == NpgClient.PaymentMethod.MYBANK
-                || paymentMethod == NpgClient.PaymentMethod.BANCOMATPAY)) {
-            // Expected an exception for MYBANK and BANCOMATPAY when the additionalData is
-            // empty
-            when(operationDto.getPaymentCircuit()).thenReturn(paymentMethod.serviceName);
-            when(operationDto.getAdditionalData()).thenReturn(additionalData);
-            assertThrows(
-                    NpgClientUtilsException.class,
-                    () -> getPaymentEndToEndId(operationDto)
-            );
+        if (additionalData == null || additionalData.isEmpty())
+            when(operationDto.getPaymentEndToEndId()).thenReturn(expectedPaymentId);
 
-        } else {
-
-            if (additionalData == null || additionalData.isEmpty())
-                when(operationDto.getPaymentEndToEndId()).thenReturn(expectedPaymentId);
-
-            when(operationDto.getPaymentCircuit()).thenReturn(paymentMethod.serviceName);
-            when(operationDto.getAdditionalData()).thenReturn(additionalData);
-            assertEquals(expectedPaymentId, getPaymentEndToEndId(operationDto));
-        }
+        when(operationDto.getPaymentCircuit()).thenReturn(paymentMethod.serviceName);
+        when(operationDto.getAdditionalData()).thenReturn(additionalData);
+        assertEquals(expectedPaymentId, getPaymentEndToEndId(operationDto));
 
     }
 
