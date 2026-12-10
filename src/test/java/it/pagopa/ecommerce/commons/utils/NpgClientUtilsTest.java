@@ -1,6 +1,7 @@
 package it.pagopa.ecommerce.commons.utils;
 
 import it.pagopa.ecommerce.commons.client.NpgClient;
+import it.pagopa.ecommerce.commons.exceptions.NpgClientUtilsException;
 import it.pagopa.ecommerce.commons.generated.npg.v1.dto.OperationDto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -95,4 +96,35 @@ class NpgClientUtilsTest {
         assertThrows(InvocationTargetException.class, constructor::newInstance);
         assertTrue(Modifier.isPrivate(constructor.getModifiers()));
     }
+
+    private static Stream<Arguments> paymentEndToEndIdExceptionTestCase() {
+        return Stream.of(
+                Arguments.of(
+                        NpgClient.PaymentMethod.BANCOMATPAY,
+                        Map.of()
+                ),
+                Arguments.of(
+                        NpgClient.PaymentMethod.MYBANK,
+                        Map.of()
+                )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("paymentEndToEndIdExceptionTestCase")
+    void shouldThrowNpgClientUtilsExceptionWithMissingInfo(
+                                                           NpgClient.PaymentMethod paymentMethod,
+                                                           Map<String, Object> additionalData
+    ) {
+        OperationDto operationDto = mock(OperationDto.class);
+        // Expected an exception for MYBANK and BANCOMATPAY when the additionalData is
+        // empty
+        when(operationDto.getPaymentCircuit()).thenReturn(paymentMethod.serviceName);
+        when(operationDto.getAdditionalData()).thenReturn(additionalData);
+        assertThrows(
+                NpgClientUtilsException.class,
+                () -> getPaymentEndToEndId(operationDto)
+        );
+    }
+
 }
