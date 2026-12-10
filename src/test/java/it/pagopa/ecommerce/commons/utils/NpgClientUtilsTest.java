@@ -121,4 +121,34 @@ class NpgClientUtilsTest {
         assertTrue(Modifier.isPrivate(constructor.getModifiers()));
     }
 
+    private static Stream<Arguments> paymentEndToEndIdExceptionTestCase() {
+        return Stream.of(
+                Arguments.of(
+                        NpgClient.PaymentMethod.BANCOMATPAY,
+                        Map.of()
+                ),
+                Arguments.of(
+                        NpgClient.PaymentMethod.MYBANK,
+                        Map.of()
+                )
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("paymentEndToEndIdExceptionTestCase")
+    void shouldThrowNpgClientUtilsExceptionWithMissingInfo(
+                                                           NpgClient.PaymentMethod paymentMethod,
+                                                           Map<String, Object> additionalData
+    ) {
+        OperationDto operationDto = mock(OperationDto.class);
+        // Expected an exception for MYBANK and BANCOMATPAY when the additionalData is
+        // empty
+        when(operationDto.getPaymentCircuit()).thenReturn(paymentMethod.serviceName);
+        when(operationDto.getAdditionalData()).thenReturn(additionalData);
+        assertThrows(
+                NpgClientUtilsException.class,
+                () -> getPaymentEndToEndId(operationDto)
+        );
+    }
+
 }
