@@ -264,19 +264,21 @@ public class UpdateTransactionStatusTracerUtils {
                         UPDATE_TRANSACTION_STATUS_CLIENT_ID_ATTRIBUTE_KEY,
                         statusUpdateInfo.getClientId().map(Enum::toString).orElse(FIELD_NOT_AVAILABLE)
                 );
-        boolean isWalletPayment = statusUpdateInfo.isWalletPayment().orElse(false);
-        spanAttributes.put(
-                UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY,
-                isWalletPayment
-        );
-        if (isWalletPayment) {
-            statusUpdateInfo.getWalletOnboardingType().ifPresent(
-                    walletOnboardingType -> spanAttributes.put(
-                            UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY,
-                            walletOnboardingType.toString()
-                    )
+        statusUpdateInfo.isWalletPayment().ifPresent(isWalletPayment -> {
+            spanAttributes.put(
+                    UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY,
+                    isWalletPayment
             );
+            if (isWalletPayment) {
+                statusUpdateInfo.getWalletOnboardingType().ifPresent(
+                        walletOnboardingType -> spanAttributes.put(
+                                UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY,
+                                walletOnboardingType.toString()
+                        )
+                );
+            }
         }
+        );
 
         openTelemetryUtils.addSpanWithAttributes(UPDATE_TRANSACTION_STATUS_SPAN_NAME, spanAttributes.build());
     }

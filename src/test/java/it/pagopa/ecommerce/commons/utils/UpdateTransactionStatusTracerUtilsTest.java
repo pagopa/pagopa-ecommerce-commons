@@ -490,7 +490,7 @@ class UpdateTransactionStatusTracerUtilsTest {
                 )
         );
 
-        assertFalse(
+        assertNull(
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
         );
