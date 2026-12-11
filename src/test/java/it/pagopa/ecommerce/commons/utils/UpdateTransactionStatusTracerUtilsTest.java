@@ -48,7 +48,7 @@ class UpdateTransactionStatusTracerUtilsTest {
                         "OK",
                         Optional.empty()
                 ),
-                UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
+                null
         );
         // pre-conditions
         doNothing().when(openTelemetryUtils).addSpanWithAttributes(
@@ -95,12 +95,11 @@ class UpdateTransactionStatusTracerUtilsTest {
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
         );
-        assertEquals(
-                statusUpdateInfo.getWalletOnboardingType().get().toString(),
+        assertNull(
                 attributes
                         .get(
                                 UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY
-                        ).toString()
+                        )
         );
         assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
@@ -128,7 +127,7 @@ class UpdateTransactionStatusTracerUtilsTest {
                 Transaction.ClientId.CHECKOUT,
                 true,
                 new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult("OK", Optional.empty()),
-                UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
+                null
         );
         // pre-conditions
         doNothing().when(openTelemetryUtils).addSpanWithAttributes(
@@ -175,12 +174,11 @@ class UpdateTransactionStatusTracerUtilsTest {
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
         );
-        assertEquals(
-                statusUpdateInfo.getWalletOnboardingType().get().toString(),
+        assertNull(
                 attributes
                         .get(
                                 UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY
-                        ).toString()
+                        )
         );
         assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
@@ -219,7 +217,7 @@ class UpdateTransactionStatusTracerUtilsTest {
                         "CP",
                         Transaction.ClientId.CHECKOUT,
                         true,
-                        UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
+                        null
                 )
         );
         // pre-conditions
@@ -266,12 +264,11 @@ class UpdateTransactionStatusTracerUtilsTest {
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
         );
-        assertEquals(
-                statusUpdateInfo.getWalletOnboardingType().get().toString(),
+        assertNull(
                 attributes
                         .get(
                                 UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY
-                        ).toString()
+                        )
         );
         assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
@@ -300,7 +297,7 @@ class UpdateTransactionStatusTracerUtilsTest {
                         "CP",
                         Transaction.ClientId.CHECKOUT,
                         false,
-                        UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
+                        null
                 )
         );
         // pre-conditions
@@ -358,7 +355,7 @@ class UpdateTransactionStatusTracerUtilsTest {
                                 "CP",
                                 Transaction.ClientId.CHECKOUT,
                                 false,
-                                UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
+                                null
                         )
                 )
         );
@@ -378,7 +375,7 @@ class UpdateTransactionStatusTracerUtilsTest {
                         "OK",
                         Optional.empty()
                 ),
-                UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
+                null
 
         );
         // pre-conditions
@@ -425,12 +422,11 @@ class UpdateTransactionStatusTracerUtilsTest {
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
         );
-        assertEquals(
-                statusUpdateInfo.getWalletOnboardingType().get().toString(),
+        assertNull(
                 attributes
                         .get(
                                 UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY
-                        ).toString()
+                        )
         );
         assertEquals(
                 UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
@@ -494,7 +490,7 @@ class UpdateTransactionStatusTracerUtilsTest {
                 )
         );
 
-        assertNull(
+        assertFalse(
                 attributes
                         .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
         );
@@ -532,7 +528,7 @@ class UpdateTransactionStatusTracerUtilsTest {
                                 "OK",
                                 Optional.empty()
                         ),
-                        UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING
+                        null
 
                 )
         );
@@ -580,6 +576,171 @@ class UpdateTransactionStatusTracerUtilsTest {
         assertThrows(
                 RuntimeException.class,
                 () -> UpdateTransactionStatusTracerUtils.UpdateTransactionTrigger.from(paymentGateway)
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(UpdateTransactionStatusTracerUtils.WalletOnboardingType.class)
+    void shouldTraceAuthorizationRequestedUpdateStatusWithWalletOnboardingInfo(
+                                                                               UpdateTransactionStatusTracerUtils.WalletOnboardingType walletOnboardingType
+    ) {
+        UpdateTransactionStatusTracerUtils.StatusUpdateInfo statusUpdateInfo = new UpdateTransactionStatusTracerUtils.AuthorizationRequestedStatusUpdate(
+                UpdateTransactionStatusTracerUtils.UpdateTransactionTrigger.NPG,
+                UpdateTransactionStatusTracerUtils.UpdateTransactionStatusOutcome.OK,
+                "pspId",
+                "CP",
+                Transaction.ClientId.CHECKOUT,
+                true,
+                new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
+                        "OK",
+                        Optional.empty()
+                ),
+                walletOnboardingType
+
+        );
+        // pre-conditions
+        doNothing().when(openTelemetryUtils).addSpanWithAttributes(
+                eq(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_SPAN_NAME),
+                attributesCaptor.capture()
+        );
+        // test
+        updateTransactionStatusTracerUtils.traceStatusUpdateOperation(statusUpdateInfo);
+        // assertions
+        verify(openTelemetryUtils, times(1)).addSpanWithAttributes(any(), any());
+        Attributes attributes = attributesCaptor.getValue();
+        assertEquals(
+                statusUpdateInfo.getOutcome().toString(),
+                attributes.get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_OUTCOME_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.getType().toString(),
+                attributes.get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_TYPE_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.getTrigger().toString(),
+                attributes.get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_TRIGGER_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.getClientId().get().toString(),
+                attributes.get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_CLIENT_ID_ATTRIBUTE_KEY)
+        );
+
+        assertEquals(
+                statusUpdateInfo.getPspId().get(),
+                attributes.get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_PSP_ID_ATTRIBUTE_KEY)
+        );
+
+        assertEquals(
+                statusUpdateInfo.getPaymentMethodTypeCode().get(),
+                attributes.get(
+                        UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_PAYMENT_METHOD_TYPE_CODE_ATTRIBUTE_KEY
+                )
+        );
+
+        assertEquals(
+                statusUpdateInfo.isWalletPayment().get(),
+                attributes
+                        .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                walletOnboardingType.toString(),
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY
+                        )
+        );
+        assertEquals(
+                UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
+                attributes.get(
+                        UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_GATEWAY_ERROR_CODE_ATTRIBUTE_KEY
+                )
+        );
+        assertEquals(
+                "OK",
+                attributes
+                        .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_GATEWAY_OUTCOME_ATTRIBUTE_KEY)
+        );
+    }
+
+    @ParameterizedTest
+    @EnumSource(UpdateTransactionStatusTracerUtils.WalletOnboardingType.class)
+    void shouldTraceAuthorizationRequestedUpdateStatusWithoutWalletOnboardingInfoForNotWalletPayment(
+                                                                                                     UpdateTransactionStatusTracerUtils.WalletOnboardingType walletOnboardingType
+    ) {
+        UpdateTransactionStatusTracerUtils.StatusUpdateInfo statusUpdateInfo = new UpdateTransactionStatusTracerUtils.AuthorizationRequestedStatusUpdate(
+                UpdateTransactionStatusTracerUtils.UpdateTransactionTrigger.NPG,
+                UpdateTransactionStatusTracerUtils.UpdateTransactionStatusOutcome.OK,
+                "pspId",
+                "CP",
+                Transaction.ClientId.CHECKOUT,
+                false,
+                new UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
+                        "OK",
+                        Optional.empty()
+                ),
+                walletOnboardingType
+
+        );
+        // pre-conditions
+        doNothing().when(openTelemetryUtils).addSpanWithAttributes(
+                eq(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_SPAN_NAME),
+                attributesCaptor.capture()
+        );
+        // test
+        updateTransactionStatusTracerUtils.traceStatusUpdateOperation(statusUpdateInfo);
+        // assertions
+        verify(openTelemetryUtils, times(1)).addSpanWithAttributes(any(), any());
+        Attributes attributes = attributesCaptor.getValue();
+        assertEquals(
+                statusUpdateInfo.getOutcome().toString(),
+                attributes.get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_OUTCOME_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.getType().toString(),
+                attributes.get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_TYPE_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.getTrigger().toString(),
+                attributes.get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_TRIGGER_ATTRIBUTE_KEY)
+        );
+        assertEquals(
+                statusUpdateInfo.getClientId().get().toString(),
+                attributes.get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_CLIENT_ID_ATTRIBUTE_KEY)
+        );
+
+        assertEquals(
+                statusUpdateInfo.getPspId().get(),
+                attributes.get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_PSP_ID_ATTRIBUTE_KEY)
+        );
+
+        assertEquals(
+                statusUpdateInfo.getPaymentMethodTypeCode().get(),
+                attributes.get(
+                        UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_PAYMENT_METHOD_TYPE_CODE_ATTRIBUTE_KEY
+                )
+        );
+
+        assertEquals(
+                statusUpdateInfo.isWalletPayment().get(),
+                attributes
+                        .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_PAYMENT_ATTRIBUTE_KEY)
+        );
+        assertNull(
+                attributes
+                        .get(
+                                UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_WALLET_ONBOARDING_TYPE_ATTRIBUTE_KEY
+                        )
+        );
+        assertEquals(
+                UpdateTransactionStatusTracerUtils.FIELD_NOT_AVAILABLE,
+                attributes.get(
+                        UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_GATEWAY_ERROR_CODE_ATTRIBUTE_KEY
+                )
+        );
+        assertEquals(
+                "OK",
+                attributes
+                        .get(UpdateTransactionStatusTracerUtils.UPDATE_TRANSACTION_STATUS_GATEWAY_OUTCOME_ATTRIBUTE_KEY)
         );
     }
 
