@@ -6,6 +6,7 @@ import io.opentelemetry.api.common.AttributesBuilder;
 import io.opentelemetry.api.trace.Tracer;
 import it.pagopa.ecommerce.commons.documents.v2.Transaction;
 import it.pagopa.ecommerce.commons.documents.v2.TransactionAuthorizationRequestData;
+import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.Objects;
@@ -171,7 +172,8 @@ public class UpdateTransactionStatusTracerUtils {
         /**
          * Indicates that the wallet has been onboarded with a standard onboarding flow
          */
-        STANDARD_ONBOARDING
+        STANDARD_ONBOARDING,
+
     }
 
     /**
@@ -327,7 +329,6 @@ public class UpdateTransactionStatusTracerUtils {
             Objects.requireNonNull(clientId);
             Objects.requireNonNull(walletPayment);
             Objects.requireNonNull(gatewayOutcomeResult);
-            Objects.requireNonNull(walletOnboardingType);
         }
 
         @Override
@@ -372,7 +373,7 @@ public class UpdateTransactionStatusTracerUtils {
 
         @Override
         public Optional<WalletOnboardingType> getWalletOnboardingType() {
-            return Optional.of(walletOnboardingType);
+            return Optional.ofNullable(walletOnboardingType);
         }
 
     }
@@ -425,7 +426,6 @@ public class UpdateTransactionStatusTracerUtils {
             Objects.requireNonNull(clientId);
             Objects.requireNonNull(walletPayment);
             Objects.requireNonNull(gatewayOutcomeResult);
-            Objects.requireNonNull(walletOnboardingType);
         }
 
         @Override
@@ -470,7 +470,7 @@ public class UpdateTransactionStatusTracerUtils {
 
         @Override
         public Optional<WalletOnboardingType> getWalletOnboardingType() {
-            return Optional.of(this.walletOnboardingType);
+            return Optional.ofNullable(this.walletOnboardingType);
         }
 
     }
@@ -571,7 +571,7 @@ public class UpdateTransactionStatusTracerUtils {
             @NotNull String paymentMethodTypeCode,
             @NotNull Transaction.ClientId clientId,
             @NotNull Boolean isWalletPayment,
-            @NotNull WalletOnboardingType walletOnboardingType
+            @Nullable WalletOnboardingType walletOnboardingType
     ) {
         /**
          * Perform checks against required fields
@@ -593,7 +593,6 @@ public class UpdateTransactionStatusTracerUtils {
             Objects.requireNonNull(paymentMethodTypeCode);
             Objects.requireNonNull(clientId);
             Objects.requireNonNull(isWalletPayment);
-            Objects.requireNonNull(walletOnboardingType);
         }
     }
 
@@ -679,7 +678,7 @@ public class UpdateTransactionStatusTracerUtils {
 
         @Override
         public Optional<WalletOnboardingType> getWalletOnboardingType() {
-            return Optional.of(context.walletOnboardingType);
+            return Optional.ofNullable(context.walletOnboardingType);
         }
 
         @Override
@@ -714,7 +713,7 @@ public class UpdateTransactionStatusTracerUtils {
             @NotNull Boolean walletPayment,
 
             @NotNull GatewayOutcomeResult gatewayOutcomeResult,
-            @NotNull WalletOnboardingType walletOnboardingType
+            @Nullable WalletOnboardingType walletOnboardingType
     )
             implements
             StatusUpdateInfo {
@@ -743,7 +742,6 @@ public class UpdateTransactionStatusTracerUtils {
             Objects.requireNonNull(clientId);
             Objects.requireNonNull(walletPayment);
             Objects.requireNonNull(gatewayOutcomeResult);
-            Objects.requireNonNull(walletOnboardingType);
             if (!Set.of(
                     UpdateTransactionTrigger.NPG,
                     UpdateTransactionTrigger.REDIRECT
@@ -796,7 +794,7 @@ public class UpdateTransactionStatusTracerUtils {
 
         @Override
         public Optional<WalletOnboardingType> getWalletOnboardingType() {
-            return Optional.of(this.walletOnboardingType);
+            return Optional.ofNullable(this.walletOnboardingType);
         }
 
     }
