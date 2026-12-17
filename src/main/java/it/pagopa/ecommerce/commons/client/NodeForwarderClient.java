@@ -107,20 +107,9 @@ public class NodeForwarderClient<T, R> {
                                       int readTimeout,
                                       int connectionTimeout
     ) {
-        HttpClient httpClient = HttpClient.create()
-                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, connectionTimeout)
-                .doOnConnected(
-                        connection -> connection.addHandlerLast(
-                                new ReadTimeoutHandler(
-                                        readTimeout,
-                                        TimeUnit.MILLISECONDS
-                                )
-                        )
-                );
-
         WebClient webClient = ApiClient.buildWebClientBuilder()
                 .clientConnector(
-                        new ReactorClientHttpConnector(httpClient)
+                        WebClientTransport.connector(readTimeout, connectionTimeout)
                 ).baseUrl(backendUrl)
                 .defaultHeader(API_KEY_REQUEST_HEADER_KEY, apiKey)
                 .build();
