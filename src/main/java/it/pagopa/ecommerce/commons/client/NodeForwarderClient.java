@@ -5,21 +5,16 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import io.netty.channel.ChannelOption;
-import io.netty.handler.timeout.ReadTimeoutHandler;
 import it.pagopa.ecommerce.commons.exceptions.NodeForwarderClientException;
 import it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.ApiClient;
 import it.pagopa.ecommerce.commons.generated.nodeforwarder.v1.api.ProxyApi;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
-import reactor.netty.http.client.HttpClient;
 
 import java.net.URI;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.TimeUnit;
 
 /**
  * Node forwarder api client implementation
@@ -107,20 +102,9 @@ public class NodeForwarderClient<T, R> {
                                       int readTimeout,
                                       int connectionTimeout
     ) {
-        HttpClient httpClient = HttpClient.create()
-                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, connectionTimeout)
-                .doOnConnected(
-                        connection -> connection.addHandlerLast(
-                                new ReadTimeoutHandler(
-                                        readTimeout,
-                                        TimeUnit.MILLISECONDS
-                                )
-                        )
-                );
-
         WebClient webClient = ApiClient.buildWebClientBuilder()
                 .clientConnector(
-                        new ReactorClientHttpConnector(httpClient)
+                        WebClientTransport.connector(readTimeout, connectionTimeout)
                 ).baseUrl(backendUrl)
                 .defaultHeader(API_KEY_REQUEST_HEADER_KEY, apiKey)
                 .build();
